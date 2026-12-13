@@ -1,0 +1,58 @@
+# AccessAble – local development orchestration
+#
+# This file wires up the three services the application will need: the
+# PostgreSQL/PostGIS database, the FastAPI backend, and the Vite-served React
+# frontend. The database service is fully usable today. The backend and
+# frontend services point at placeholder Dockerfiles (see frontend/Dockerfile
+# and backend/Dockerfile) since no application code exists yet — they are
+# included now so the full stack can be brought up with a single command as
+# soon as real code lands, without anyone needing to touch this file again.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-accessable}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-accessable}
+      POSTGRES_DB: ${POSTGRES_DB:-accessable}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-accessable}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  pgdata:
