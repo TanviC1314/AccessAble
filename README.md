@@ -1,8 +1,11 @@
 # AccessAble – Accessibility Reporting & Resolution Platform
 
-> **Project status: initial foundation.** This repository currently contains only the
-> project scaffolding (structure, configuration placeholders, and documentation). No
-> application functionality has been implemented yet. Development is upcoming.
+> **Project status: early scaffolding.** The backend (FastAPI app, data models, a
+> database migration) and frontend (React/Vite app shell, routing, an interactive
+> map) both run, but no real feature is implemented yet — report submission,
+> organisation accounts, and the dashboard are still placeholders with no logic
+> or API endpoints behind them. Development is ongoing; see
+> [`docs/roadmap.md`](docs/roadmap.md).
 
 ## The Problem
 
@@ -87,22 +90,21 @@ recorded here as roadmap items; see [`docs/roadmap.md`](docs/roadmap.md).
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Frontend | React + TypeScript + Vite | Single-page application, planned |
-| Mapping | MapLibre GL JS or Leaflet | Interactive report map, planned |
-| Backend | Python + FastAPI | REST API, planned |
-| Database | PostgreSQL + PostGIS | Geospatial storage and queries, planned |
-| Dev environment | Docker + Docker Compose | Local development setup |
+| Frontend | React + TypeScript + Vite | App shell and routing exist; features are mostly placeholders |
+| Mapping | MapLibre GL JS | Renders on the home page; no real report data yet |
+| Backend | Python + FastAPI | App skeleton and a health endpoint; resource endpoints not built |
+| Database | PostgreSQL + PostGIS | Schema and initial migration exist; no API reads/writes it yet |
+| Dev environment | Docker + Docker Compose | `docker compose up` runs all three services |
 
-No backend, frontend, or database code has been written yet — the technology choices
-above describe the intended stack for upcoming development, and the repository
-structure below reflects that intent.
+See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md)
+for exactly what exists in each, and [`docs/roadmap.md`](docs/roadmap.md) for what's next.
 
 ## Repository Structure
 
 ```
 AccessAble/
-├── frontend/           # React + TypeScript + Vite application (to be built)
-├── backend/            # Python + FastAPI application (to be built)
+├── frontend/           # React + TypeScript + Vite application
+├── backend/            # Python + FastAPI application
 ├── docs/               # Architecture notes, roadmap, and other project documentation
 ├── infra/              # Docker and infrastructure-related configuration
 ├── docker-compose.yml  # Local development orchestration (frontend, backend, database)
@@ -117,15 +119,28 @@ future AI features described above.
 
 ## Getting Started
 
-This repository is currently a **project foundation only**. There is no runnable
-application yet. Once the frontend and backend scaffolding lands, this section will be
-updated with concrete setup and run instructions (including `docker compose up`).
+The frontend and backend scaffolding exist, but the two are not yet wired together
+with real features (no report submission or dashboard endpoints yet — see
+[`docs/roadmap.md`](docs/roadmap.md)). To run what's here:
 
-In the meantime:
+```bash
+cp .env.example .env
+docker compose up
+```
 
-1. Copy `.env.example` to `.env` and fill in local values as needed.
-2. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidelines and the
-   expected workflow once code is added.
+- Backend: `http://localhost:8000` (interactive docs at `/docs`)
+- Frontend: `http://localhost:5173`
+- Database: PostgreSQL + PostGIS on `localhost:5432`
+
+Apply database migrations once the containers are up:
+
+```bash
+docker compose exec backend alembic upgrade head
+```
+
+See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md)
+for running each half without Docker, and [`CONTRIBUTING.md`](CONTRIBUTING.md) for
+development guidelines.
 
 ## License
 
