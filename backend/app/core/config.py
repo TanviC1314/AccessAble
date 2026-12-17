@@ -15,6 +15,12 @@ class Settings(BaseSettings):
         "postgresql://accessable:accessable@localhost:5432/accessable"
     )
 
+    # Signs and verifies auth JWTs. The default below is fine for local
+    # development only; every other environment must set a real
+    # BACKEND_SECRET_KEY (see .env.example).
+    backend_secret_key: str = "dev-secret-key-change-me"
+    access_token_expire_minutes: int = 60 * 24
+
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.backend_cors_origins.split(",")]

@@ -14,11 +14,15 @@ updated as work progresses and priorities shift.
 
 ## Phase 1 — Core Backend Foundation
 
-- [ ] Scaffold FastAPI project structure (app, routers, models, config).
-- [ ] Set up PostgreSQL + PostGIS connection and initial migrations.
-- [ ] Define core data models: users, organisations, reports, report photos,
+- [x] Scaffold FastAPI project structure (app, routers, models, config).
+- [x] Set up PostgreSQL + PostGIS connection and initial migrations.
+- [x] Define core data models: users, organisations, reports, report photos,
       categories, status history.
-- [ ] Basic authentication (public reporter vs. organisation user roles).
+- [x] Basic authentication: signup/login/me with JWTs, and a `require_roles`
+      dependency so routes can be restricted by role. Signup only ever
+      creates a `reporter` account; there is still no (safe) way to
+      provision an `org_staff` or `admin` account — that needs its own
+      design (e.g. an invite flow) before Phase 3's dashboard can enforce it.
 
 ## Phase 2 — Core Frontend Foundation
 

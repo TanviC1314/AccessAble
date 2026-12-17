@@ -4,12 +4,24 @@ Python + FastAPI service, backed by PostgreSQL + PostGIS for geospatial queries.
 
 ## Status
 
-The application skeleton (FastAPI app factory, config, health check) and the initial
-data model (organisations, users, reports, report photos, report status history) with
-an Alembic migration both exist. Real resource endpoints (creating/listing reports,
-organisation login, etc.) are not implemented yet. See
-[`../docs/architecture.md`](../docs/architecture.md) and
+The application skeleton (FastAPI app factory, config, health check), the initial
+data model (organisations, users, reports, report photos, report status history)
+with an Alembic migration, and basic authentication (signup/login/me, JWT-based)
+all exist. Report resource endpoints (creating/listing/triaging reports) are not
+implemented yet. See [`../docs/architecture.md`](../docs/architecture.md) and
 [`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build order.
+
+## Authentication
+
+- `POST /auth/signup` — `{"email": ..., "password": ...}` → creates a plain
+  **reporter** account. There is deliberately no way to self-assign the
+  `org_staff` or `admin` role from this endpoint.
+- `POST /auth/login` — OAuth2 password form (`username`=email, `password`) →
+  `{"access_token": ..., "token_type": "bearer"}`.
+- `GET /auth/me` — requires `Authorization: Bearer <token>` → the current user.
+
+Provisioning organisation-staff/admin accounts (and an endpoint to do so safely)
+is not built yet.
 
 ## Running locally (without Docker)
 

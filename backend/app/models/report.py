@@ -10,10 +10,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from geoalchemy2 import Geometry
-from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base
+from app.db.types import str_enum
 
 if TYPE_CHECKING:
     from app.models.user import User
@@ -45,12 +46,12 @@ class Report(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[ReportCategory] = mapped_column(
-        Enum(ReportCategory, name="report_category"),
+        str_enum(ReportCategory, "report_category"),
         default=ReportCategory.OTHER,
         nullable=False,
     )
     status: Mapped[ReportStatus] = mapped_column(
-        Enum(ReportStatus, name="report_status"),
+        str_enum(ReportStatus, "report_status"),
         default=ReportStatus.SUBMITTED,
         nullable=False,
     )
@@ -94,7 +95,7 @@ class ReportStatusHistory(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), nullable=False)
     status: Mapped[ReportStatus] = mapped_column(
-        Enum(ReportStatus, name="report_status"), nullable=False
+        str_enum(ReportStatus, "report_status"), nullable=False
     )
     changed_by_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"), nullable=True
