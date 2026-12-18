@@ -1,10 +1,12 @@
 # AccessAble – Accessibility Reporting & Resolution Platform
 
-> **Project status: early scaffolding.** The backend (FastAPI app, data models, a
-> database migration) and frontend (React/Vite app shell, routing, an interactive
-> map) both run, but no real feature is implemented yet — report submission,
-> organisation accounts, and the dashboard are still placeholders with no logic
-> or API endpoints behind them. Development is ongoing; see
+> **Project status: core reporting flow works.** Anyone can sign up (or report
+> anonymously), submit an accessibility barrier report with a category,
+> description, map-picked location, and optional photo, and see it appear as a
+> marker on the home-page map. Authentication exists for individual reporters
+> only — there is no way yet to create an organisation account, and the
+> organisation dashboard (triage, assignment, status updates, analytics) is
+> still a placeholder with no logic behind it. Development is ongoing; see
 > [`docs/roadmap.md`](docs/roadmap.md).
 
 ## The Problem
@@ -90,10 +92,10 @@ recorded here as roadmap items; see [`docs/roadmap.md`](docs/roadmap.md).
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Frontend | React + TypeScript + Vite | App shell and routing exist; features are mostly placeholders |
-| Mapping | MapLibre GL JS | Renders on the home page; no real report data yet |
-| Backend | Python + FastAPI | App skeleton and a health endpoint; resource endpoints not built |
-| Database | PostgreSQL + PostGIS | Schema and initial migration exist; no API reads/writes it yet |
+| Frontend | React + TypeScript + Vite | Report submission form and map are functional; dashboard is a placeholder |
+| Mapping | MapLibre GL JS | Home page plots real reports from the API; no clustering/filtering yet |
+| Backend | Python + FastAPI | Auth (signup/login) and a reports API (create/list/get/photo) exist |
+| Database | PostgreSQL + PostGIS | Schema, migration, and real reads/writes via the reports API |
 | Dev environment | Docker + Docker Compose | `docker compose up` runs all three services |
 
 See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md)

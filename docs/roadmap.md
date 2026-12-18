@@ -26,10 +26,13 @@ updated as work progresses and priorities shift.
 
 ## Phase 2 — Core Frontend Foundation
 
-- [ ] Scaffold React + TypeScript + Vite project.
-- [ ] Public report submission form (photo upload, location picker, category,
-      description).
-- [ ] Interactive map (MapLibre or Leaflet) rendering reports from the API.
+- [x] Scaffold React + TypeScript + Vite project.
+- [x] Public report submission form (photo upload, location picker, category,
+      description). Required a backend reports API (create, list, get,
+      photo upload) that wasn't originally scoped as its own phase — added
+      alongside this rather than treated as a separate step.
+- [x] Interactive map (MapLibre) rendering reports from the API. No
+      clustering or filtering yet — every report in GET /reports is plotted.
 
 ## Phase 3 — Organisation Dashboard
 
