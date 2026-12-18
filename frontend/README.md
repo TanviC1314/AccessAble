@@ -5,14 +5,19 @@ accessibility report map.
 
 ## Status
 
-The app shell exists: routing (Map / Report a barrier / Organisation dashboard),
-layout/navigation, and a working MapLibre map on the home page. The report
-submission form is functional end to end: pick a category, write a
-description, click the map to set a location, optionally attach a photo, and
-submit — it posts to the backend's `/reports` API. The map on the home page
-does not render real reports yet (static demo base map only), and the
-organisation dashboard is still a placeholder — no authentication wiring, no
-triage. See [`../docs/architecture.md`](../docs/architecture.md) and
+The app shell exists: routing (Map / Report a barrier / Organisation dashboard)
+and layout/navigation. Both of Phase 2's features are functional end to end:
+
+- **Report submission** — pick a category, write a description, click the
+  map to set a location, optionally attach a photo, submit. Posts to the
+  backend's `/reports` API.
+- **Map** — the home page fetches `GET /reports` and plots every report as a
+  marker; clicking one shows a popup with its category, description, and
+  status.
+
+There's no clustering or filtering on the map yet, and the organisation
+dashboard is still a placeholder (no authentication wiring, no triage). See
+[`../docs/architecture.md`](../docs/architecture.md) and
 [`../docs/roadmap.md`](../docs/roadmap.md) for the planned screens and build
 order.
 
