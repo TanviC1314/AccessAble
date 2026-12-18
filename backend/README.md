@@ -4,10 +4,9 @@ Python + FastAPI service, backed by PostgreSQL + PostGIS for geospatial queries.
 
 ## Status
 
-The application skeleton (FastAPI app factory, config, health check), the initial
-data model (organisations, users, reports, report photos, report status history)
-with an Alembic migration, and basic authentication (signup/login/me, JWT-based)
-all exist. Report resource endpoints (creating/listing/triaging reports) are not
+The application skeleton, the data model with an Alembic migration, basic
+authentication, and a reports API (create/list/get) all exist. Photo upload,
+report status/triage endpoints, and organisation-account provisioning are not
 implemented yet. See [`../docs/architecture.md`](../docs/architecture.md) and
 [`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build order.
 
@@ -22,6 +21,19 @@ implemented yet. See [`../docs/architecture.md`](../docs/architecture.md) and
 
 Provisioning organisation-staff/admin accounts (and an endpoint to do so safely)
 is not built yet.
+
+## Reports API
+
+- `POST /reports` — `{"description": ..., "category": ..., "latitude": ...,
+  "longitude": ...}` → creates a report. Works anonymously; if a valid bearer
+  token is sent, the report's `reporter_id` is set to that user.
+- `GET /reports?status=<status>&limit=<n>&offset=<n>` — lists reports, newest
+  first. `status` is optional (one of the `ReportStatus` values).
+- `GET /reports/{id}` — a single report with its photos.
+
+`category` is one of `blocked_path`, `missing_ramp`, `broken_lift`,
+`missing_tactile_paving`, `inaccessible_entrance`, `other`. Photo upload, and
+updating a report's status, are not built yet.
 
 ## Running locally (without Docker)
 

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     backend_secret_key: str = "dev-secret-key-change-me"
     access_token_expire_minutes: int = 60 * 24
 
+    uploads_storage_path: str = "./data/uploads"
+
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.backend_cors_origins.split(",")]

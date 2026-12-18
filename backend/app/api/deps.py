@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.models.user import User, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+_oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 _credentials_exception = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -34,6 +35,26 @@ def get_current_user(
     if user is None:
         raise _credentials_exception
     return user
+
+
+def get_current_user_optional(
+    token: str | None = Depends(_oauth2_scheme_optional),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Like get_current_user, but returns None instead of raising when there is
+    no (or an invalid) token — for endpoints that allow anonymous use, such as
+    submitting a report, but still attribute it to a user when logged in."""
+    if token is None:
+        return None
+    try:
+        payload = decode_access_token(token)
+    except jwt.InvalidTokenError:
+        return None
+
+    user_id = payload.get("sub")
+    if user_id is None:
+        return None
+    return db.get(User, int(user_id))
 
 
 def require_roles(*allowed_roles: UserRole):
