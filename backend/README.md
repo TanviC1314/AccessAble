@@ -5,10 +5,11 @@ Python + FastAPI service, backed by PostgreSQL + PostGIS for geospatial queries.
 ## Status
 
 The application skeleton, the data model with an Alembic migration, basic
-authentication, and a reports API (create/list/get) all exist. Photo upload,
-report status/triage endpoints, and organisation-account provisioning are not
-implemented yet. See [`../docs/architecture.md`](../docs/architecture.md) and
-[`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build order.
+authentication, and a reports API (create/list/get, plus photo upload) all
+exist. Report status/triage endpoints and organisation-account provisioning
+are not implemented yet. See [`../docs/architecture.md`](../docs/architecture.md)
+and [`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build
+order.
 
 ## Authentication
 
@@ -32,8 +33,17 @@ is not built yet.
 - `GET /reports/{id}` — a single report with its photos.
 
 `category` is one of `blocked_path`, `missing_ramp`, `broken_lift`,
-`missing_tactile_paving`, `inaccessible_entrance`, `other`. Photo upload, and
-updating a report's status, are not built yet.
+`missing_tactile_paving`, `inaccessible_entrance`, `other`. Updating a
+report's status (triage) is not built yet.
+
+- `POST /reports/{id}/photos` — multipart upload (`file` field). Accepts
+  JPEG/PNG/WebP up to 10 MB; rejects anything else. The stored filename is
+  always server-generated (never the client's), so there's no path-traversal
+  risk from it.
+- `GET /reports/{id}/photos/{photo_id}` — serves the photo file.
+
+Uploaded files are written under `UPLOADS_STORAGE_PATH` (see `.env.example`;
+defaults to `./data/uploads`, gitignored).
 
 ## Running locally (without Docker)
 

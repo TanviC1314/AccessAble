@@ -33,6 +33,7 @@ htmlcov/
 *.sqlite3
 pgdata/
 infra/docker/pgdata/
+backend/data/uploads/
 
 # --- Docker ---
 *.pid

@@ -1,23 +1,39 @@
-"""Create, list, and fetch accessibility reports.
+"""Create, list, and fetch accessibility reports, and their photos.
 
 Submitting a report works anonymously or signed in (the reporter_id is set
 when a valid token is presented). Triage/assignment/status changes are an
 organisation-dashboard feature and are not implemented here yet.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import uuid
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 from geoalchemy2.shape import from_shape
 from shapely.geometry import Point
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user_optional
+from app.core.config import settings
 from app.db.session import get_db
-from app.models.report import Report, ReportStatus
+from app.models.report import Report, ReportPhoto, ReportStatus
 from app.models.user import User
-from app.schemas.report import ReportCreate, ReportRead
+from app.schemas.report import ReportCreate, ReportPhotoRead, ReportRead
 
 router = APIRouter(prefix="/reports", tags=["reports"])
+
+_ALLOWED_PHOTO_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+_MAX_PHOTO_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _uploads_root() -> Path:
+    return Path(settings.uploads_storage_path)
 
 
 @router.post("", response_model=ReportRead, status_code=status.HTTP_201_CREATED)
@@ -73,3 +89,68 @@ def get_report(report_id: int, db: Session = Depends(get_db)) -> ReportRead:
             status_code=status.HTTP_404_NOT_FOUND, detail="Report not found"
         )
     return ReportRead.from_report(report)
+
+
+@router.post(
+    "/{report_id}/photos",
+    response_model=ReportPhotoRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_report_photo(
+    report_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)
+) -> ReportPhoto:
+    report = db.get(Report, report_id)
+    if report is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Report not found"
+        )
+
+    extension = _ALLOWED_PHOTO_TYPES.get(file.content_type or "")
+    if extension is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported file type; use JPEG, PNG, or WebP",
+        )
+
+    contents = await file.read()
+    if len(contents) > _MAX_PHOTO_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File too large (max 10 MB)",
+        )
+
+    # The stored filename is always generated here, never taken from the
+    # client, so there is no path-traversal or overwrite risk from it.
+    relative_path = Path("reports") / str(report_id) / f"{uuid.uuid4().hex}{extension}"
+    absolute_path = _uploads_root() / relative_path
+    absolute_path.parent.mkdir(parents=True, exist_ok=True)
+    absolute_path.write_bytes(contents)
+
+    # .as_posix(), not str(), so the stored path is forward-slashed regardless
+    # of the host OS this happens to run on (this runs on Windows in local
+    # dev, Linux in Docker/production).
+    photo = ReportPhoto(report_id=report_id, storage_path=relative_path.as_posix())
+    db.add(photo)
+    db.commit()
+    db.refresh(photo)
+    return photo
+
+
+@router.get("/{report_id}/photos/{photo_id}")
+def get_report_photo(report_id: int, photo_id: int, db: Session = Depends(get_db)):
+    photo = db.scalar(
+        select(ReportPhoto).where(
+            ReportPhoto.id == photo_id, ReportPhoto.report_id == report_id
+        )
+    )
+    if photo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found"
+        )
+
+    absolute_path = _uploads_root() / photo.storage_path
+    if not absolute_path.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Photo file missing"
+        )
+    return FileResponse(absolute_path)
