@@ -6,6 +6,7 @@ restricted to organisation staff and admins.
 """
 
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -18,7 +19,13 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_current_user_optional, require_roles
 from app.core.config import settings
 from app.db.session import get_db
-from app.models.report import Report, ReportPhoto, ReportStatus, ReportStatusHistory
+from app.models.report import (
+    Report,
+    ReportCategory,
+    ReportPhoto,
+    ReportStatus,
+    ReportStatusHistory,
+)
 from app.models.user import User, UserRole
 from app.schemas.report import ReportCreate, ReportPhotoRead, ReportRead, ReportUpdate
 
@@ -62,6 +69,9 @@ def create_report(
 def list_reports(
     db: Session = Depends(get_db),
     status_filter: ReportStatus | None = Query(default=None, alias="status"),
+    category: ReportCategory | None = Query(default=None),
+    created_after: datetime | None = Query(default=None),
+    created_before: datetime | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[ReportRead]:
@@ -74,6 +84,12 @@ def list_reports(
     )
     if status_filter is not None:
         stmt = stmt.where(Report.status == status_filter)
+    if category is not None:
+        stmt = stmt.where(Report.category == category)
+    if created_after is not None:
+        stmt = stmt.where(Report.created_at >= created_after)
+    if created_before is not None:
+        stmt = stmt.where(Report.created_at <= created_before)
 
     reports = db.scalars(stmt).all()
     return [ReportRead.from_report(report) for report in reports]
