@@ -15,9 +15,18 @@ and layout/navigation. Both of Phase 2's features are functional end to end:
   marker; clicking one shows a popup with its category, description, and
   status.
 
-There's no clustering or filtering on the map yet, and the organisation
-dashboard is still a placeholder (no authentication wiring, no triage). See
-[`../docs/architecture.md`](../docs/architecture.md) and
+There's no clustering or filtering on the public map yet. Organisation login
+now works:
+
+- **`/login`** — org-staff/admin sign-in. Stores the JWT in `localStorage` and
+  verifies it against `GET /auth/me` on load; an invalid/expired token is
+  dropped automatically.
+- **`/dashboard`** — gated by a `RequireStaff` route guard: a reporter or a
+  signed-out visitor is redirected to `/login` and sent back to `/dashboard`
+  afterwards. The dashboard screen itself is still a placeholder — triage UI
+  is the next piece.
+
+See [`../docs/architecture.md`](../docs/architecture.md) and
 [`../docs/roadmap.md`](../docs/roadmap.md) for the planned screens and build
 order.
 

@@ -25,10 +25,28 @@ export const CATEGORY_LABELS: Record<ReportCategory, string> = {
   other: "Other",
 };
 
+export type UserRole = "reporter" | "org_staff" | "admin";
+
+export interface User {
+  id: number;
+  email: string;
+  role: UserRole;
+  organisation_id: number | null;
+  created_at: string;
+}
+
 export interface ReportPhoto {
   id: number;
   storage_path: string;
   uploaded_at: string;
+}
+
+export interface ReportStatusHistoryEntry {
+  id: number;
+  status: ReportStatus;
+  changed_by_id: number | null;
+  note: string | null;
+  changed_at: string;
 }
 
 export interface Report {
@@ -39,8 +57,10 @@ export interface Report {
   latitude: number;
   longitude: number;
   reporter_id: number | null;
+  assigned_to_id: number | null;
   created_at: string;
   photos: ReportPhoto[];
+  status_history: ReportStatusHistoryEntry[];
 }
 
 export interface CreateReportPayload {
@@ -48,6 +68,21 @@ export interface CreateReportPayload {
   category: ReportCategory;
   latitude: number;
   longitude: number;
+}
+
+export interface ListReportsFilters {
+  status?: ReportStatus;
+  category?: ReportCategory;
+  createdAfter?: string;
+  createdBefore?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface UpdateReportPayload {
+  status?: ReportStatus;
+  assigned_to_id?: number;
+  note?: string;
 }
 
 async function parseResponse<T>(response: Response): Promise<T> {
@@ -60,12 +95,63 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return response.json();
 }
 
+function authHeaders(token: string | null): HeadersInit {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function getBackendHealth(): Promise<{ status: string }> {
   return parseResponse(await fetch(`${API_BASE_URL}/health`));
 }
 
-export async function listReports(): Promise<Report[]> {
-  return parseResponse(await fetch(`${API_BASE_URL}/reports`));
+export async function login(email: string, password: string): Promise<string> {
+  const body = new URLSearchParams({ username: email, password });
+  const { access_token: accessToken } = await parseResponse<{
+    access_token: string;
+    token_type: string;
+  }>(
+    await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    }),
+  );
+  return accessToken;
+}
+
+export async function getCurrentUser(token: string): Promise<User> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/auth/me`, { headers: authHeaders(token) }),
+  );
+}
+
+export async function listReports(filters: ListReportsFilters = {}): Promise<Report[]> {
+  const params = new URLSearchParams();
+  if (filters.status) params.set("status", filters.status);
+  if (filters.category) params.set("category", filters.category);
+  if (filters.createdAfter) params.set("created_after", filters.createdAfter);
+  if (filters.createdBefore) params.set("created_before", filters.createdBefore);
+  if (filters.limit) params.set("limit", String(filters.limit));
+  if (filters.offset) params.set("offset", String(filters.offset));
+  const query = params.toString();
+  return parseResponse(await fetch(`${API_BASE_URL}/reports${query ? `?${query}` : ""}`));
+}
+
+export async function getReport(reportId: number): Promise<Report> {
+  return parseResponse(await fetch(`${API_BASE_URL}/reports/${reportId}`));
+}
+
+export async function updateReport(
+  reportId: number,
+  payload: UpdateReportPayload,
+  token: string,
+): Promise<Report> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/reports/${reportId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function createReport(payload: CreateReportPayload): Promise<Report> {
