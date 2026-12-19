@@ -5,9 +5,9 @@ Python + FastAPI service, backed by PostgreSQL + PostGIS for geospatial queries.
 ## Status
 
 The application skeleton, the data model with an Alembic migration, basic
-authentication, and a reports API (create/list/get, plus photo upload) all
-exist. Report status/triage endpoints and organisation-account provisioning
-are not implemented yet. See [`../docs/architecture.md`](../docs/architecture.md)
+authentication, a reports API (create/list/get, plus photo upload), and
+organisation/staff provisioning all exist. Report status/triage endpoints are
+not implemented yet. See [`../docs/architecture.md`](../docs/architecture.md)
 and [`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build
 order.
 
@@ -20,8 +20,23 @@ order.
   `{"access_token": ..., "token_type": "bearer"}`.
 - `GET /auth/me` — requires `Authorization: Bearer <token>` → the current user.
 
-Provisioning organisation-staff/admin accounts (and an endpoint to do so safely)
-is not built yet.
+## Organisations (admin-only)
+
+There is no public signup for `org_staff` or `admin` — the very first admin
+account is created by a local script, never over HTTP:
+
+```bash
+docker compose exec backend python -m app.scripts.create_admin --email admin@example.com
+# (omit --password to be prompted, so it never ends up in shell history)
+```
+
+From there, an admin can provision organisations and staff over the API:
+
+- `POST /organisations` — `{"name": ...}` → creates an organisation.
+  Admin-only (403 for anyone else).
+- `GET /organisations` — lists all organisations. Admin-only.
+- `POST /organisations/{id}/staff` — `{"email": ..., "password": ...}` →
+  creates an `org_staff` account tied to that organisation. Admin-only.
 
 ## Reports API
 

@@ -20,8 +20,10 @@ __pycache__/
 *$py.class
 .venv/
 venv/
+.venv_test/
 backend/__pycache__/
 backend/.venv/
+backend/.venv_test/
 backend/*.egg-info/
 .pytest_cache/
 .mypy_cache/
