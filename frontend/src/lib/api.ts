@@ -158,6 +158,18 @@ export async function updateReport(
   );
 }
 
+export interface ReportStats {
+  total: number;
+  by_status: Record<ReportStatus, number>;
+  by_category: Record<ReportCategory, number>;
+}
+
+export async function getReportStats(token: string): Promise<ReportStats> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/reports/stats`, { headers: authHeaders(token) }),
+  );
+}
+
 export async function createReport(payload: CreateReportPayload): Promise<Report> {
   return parseResponse(
     await fetch(`${API_BASE_URL}/reports`, {

@@ -27,7 +27,9 @@ and the dashboard now work:
   created-date range) as a list and on a map side by side; selecting one
   shows its photos and status history, and lets staff change its status
   and/or assign it (by user ID — there's no staff directory endpoint yet, so
-  staff enter an ID directly, or use the "Assign to me" shortcut).
+  staff enter an ID directly, or use the "Assign to me" shortcut). A row of
+  summary cards (`GET /reports/stats`) shows the total and a per-status
+  breakdown, and refreshes immediately after a status change.
 
 There is **no organisation-scoped view**: every org_staff/admin sees every
 report, not just their own organisation's. The data model has no concept of

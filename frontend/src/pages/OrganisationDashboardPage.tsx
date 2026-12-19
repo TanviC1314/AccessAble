@@ -6,10 +6,17 @@ import type {
   ListReportsFilters,
   Report,
   ReportCategory,
+  ReportStats,
   ReportStatus,
   UpdateReportPayload,
 } from "../lib/api";
-import { CATEGORY_LABELS, listReports, reportPhotoUrl, updateReport } from "../lib/api";
+import {
+  CATEGORY_LABELS,
+  getReportStats,
+  listReports,
+  reportPhotoUrl,
+  updateReport,
+} from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
 
 const STATUS_OPTIONS: ReportStatus[] = [
@@ -192,7 +199,27 @@ export default function OrganisationDashboardPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
+  const [stats, setStats] = useState<ReportStats | null>(null);
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+
   const selectedReport = reports.find((report) => report.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    getReportStats(token).then(
+      (data) => {
+        if (!cancelled) setStats(data);
+      },
+      () => {
+        // Summary cards are a nice-to-have; a failure here shouldn't block
+        // the list/map/detail panel, so it's silently skipped.
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [token, statsRefreshKey]);
 
   useEffect(() => {
     const filters: ListReportsFilters = {};
@@ -224,6 +251,42 @@ export default function OrganisationDashboardPage() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <section style={{ padding: "1rem 1.5rem", borderBottom: "1px solid #333" }}>
         <h1 style={{ margin: "0 0 0.75rem" }}>Organisation dashboard</h1>
+
+        {stats && (
+          <div
+            style={{
+              display: "flex",
+              gap: "0.5rem",
+              flexWrap: "wrap",
+              marginBottom: "0.75rem",
+            }}
+          >
+            <span
+              style={{
+                padding: "0.25rem 0.6rem",
+                borderRadius: 999,
+                border: "1px solid #444",
+                fontWeight: 600,
+              }}
+            >
+              Total: {stats.total}
+            </span>
+            {STATUS_OPTIONS.map((option) => (
+              <span
+                key={option}
+                style={{
+                  padding: "0.25rem 0.6rem",
+                  borderRadius: 999,
+                  border: "1px solid #333",
+                  opacity: stats.by_status[option] > 0 ? 1 : 0.5,
+                }}
+              >
+                {option}: {stats.by_status[option]}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
           <label>
             Status
@@ -345,11 +408,12 @@ export default function OrganisationDashboardPage() {
               report={selectedReport}
               token={token}
               currentUserId={user?.id ?? null}
-              onUpdated={(updated) =>
+              onUpdated={(updated) => {
                 setReports((prev) =>
                   prev.map((report) => (report.id === updated.id ? updated : report)),
-                )
-              }
+                );
+                setStatsRefreshKey((key) => key + 1);
+              }}
             />
           )}
         </div>
