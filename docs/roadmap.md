@@ -56,8 +56,14 @@ updated as work progresses and priorities shift.
 
 ## Phase 4 — Analytics
 
-- [ ] Report volume and resolution-time summaries for organisations.
+- [ ] Report volume and resolution-time summaries for organisations. A small
+      first slice exists: `GET /reports/stats` (total + counts by status and
+      by category) and dashboard summary cards. Resolution-time summaries
+      (e.g. average time-to-resolved) are not built yet.
 - [ ] Visualisation of problem "hotspots" using PostGIS spatial queries.
+- [x] Not originally itemized, added alongside the stats work: case-insensitive
+      description search (`GET /reports?search=...`), wired into the
+      dashboard as a debounced text filter alongside status/category/date.
 
 ## Phase 5 — AI-Assisted Features (future, not yet scoped in detail)
 

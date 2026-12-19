@@ -6,11 +6,13 @@
 > appear as a marker on the home-page map. Organisation accounts exist too:
 > an admin (created via a local bootstrap script, not over the API) can
 > create organisations and staff accounts, and staff/admins can sign in to a
-> dashboard to list, filter, and triage reports (status changes with a note,
-> and assignment). There is no organisation-scoped view yet — every
-> org_staff/admin currently sees every report, not just their own
-> organisation's — and analytics (Phase 4) hasn't started. Development is
-> ongoing; see [`docs/roadmap.md`](docs/roadmap.md).
+> dashboard to list, filter (including a text search), and triage reports
+> (status changes with a note, and assignment), with summary stat cards.
+> There is no organisation-scoped view yet — every org_staff/admin currently
+> sees every report, not just their own organisation's — and Phase 4
+> (Analytics) has only just started: a basic stats endpoint and dashboard
+> cards exist, but resolution-time summaries and spatial "hotspot" views do
+> not. Development is ongoing; see [`docs/roadmap.md`](docs/roadmap.md).
 
 ## The Problem
 
