@@ -140,6 +140,10 @@ export async function getReport(reportId: number): Promise<Report> {
   return parseResponse(await fetch(`${API_BASE_URL}/reports/${reportId}`));
 }
 
+export function reportPhotoUrl(reportId: number, photoId: number): string {
+  return `${API_BASE_URL}/reports/${reportId}/photos/${photoId}`;
+}
+
 export async function updateReport(
   reportId: number,
   payload: UpdateReportPayload,

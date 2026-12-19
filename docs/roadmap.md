@@ -36,10 +36,23 @@ updated as work progresses and priorities shift.
 
 ## Phase 3 — Organisation Dashboard
 
-- [ ] Organisation login and authenticated routes.
-- [ ] Report list and detail views with status and assignment management.
-- [ ] Map view scoped to an organisation's reports/area.
-- [ ] Basic filtering (status, category, date range).
+- [x] Organisation login and authenticated routes. Needed admin/staff
+      provisioning first (not originally its own phase item): `POST
+      /organisations`, `POST /organisations/{id}/staff` (admin-only), and a
+      local `create_admin` script as the one bootstrap path, since the public
+      signup endpoint still only ever creates `reporter` accounts.
+- [x] Report list and detail views with status and assignment management.
+      Backend: `PATCH /reports/{id}` (org-staff/admin-only), recording status
+      changes to `report_status_history`. Frontend: dashboard list + detail
+      panel with a status/assignment form; assignment is by user ID (no
+      staff-directory endpoint yet) plus an "assign to me" shortcut.
+- [ ] ~~Map view scoped to an organisation's reports/area~~ — simplified to
+      an unscoped map (every report, same as the public map) rather than
+      built as originally scoped: the data model has no concept of an
+      organisation's service area yet. See the architecture doc's Open
+      Questions for what resolving this needs.
+- [x] Basic filtering (status, category, date range), on both the backend
+      (`GET /reports` query params) and the dashboard's filter controls.
 
 ## Phase 4 — Analytics
 

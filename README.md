@@ -1,13 +1,16 @@
 # AccessAble – Accessibility Reporting & Resolution Platform
 
-> **Project status: core reporting flow works.** Anyone can sign up (or report
-> anonymously), submit an accessibility barrier report with a category,
-> description, map-picked location, and optional photo, and see it appear as a
-> marker on the home-page map. Authentication exists for individual reporters
-> only — there is no way yet to create an organisation account, and the
-> organisation dashboard (triage, assignment, status updates, analytics) is
-> still a placeholder with no logic behind it. Development is ongoing; see
-> [`docs/roadmap.md`](docs/roadmap.md).
+> **Project status: core reporting and triage flow work.** Anyone can sign up
+> (or report anonymously), submit an accessibility barrier report with a
+> category, description, map-picked location, and optional photo, and see it
+> appear as a marker on the home-page map. Organisation accounts exist too:
+> an admin (created via a local bootstrap script, not over the API) can
+> create organisations and staff accounts, and staff/admins can sign in to a
+> dashboard to list, filter, and triage reports (status changes with a note,
+> and assignment). There is no organisation-scoped view yet — every
+> org_staff/admin currently sees every report, not just their own
+> organisation's — and analytics (Phase 4) hasn't started. Development is
+> ongoing; see [`docs/roadmap.md`](docs/roadmap.md).
 
 ## The Problem
 
@@ -92,9 +95,9 @@ recorded here as roadmap items; see [`docs/roadmap.md`](docs/roadmap.md).
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Frontend | React + TypeScript + Vite | Report submission form and map are functional; dashboard is a placeholder |
-| Mapping | MapLibre GL JS | Home page plots real reports from the API; no clustering/filtering yet |
-| Backend | Python + FastAPI | Auth (signup/login) and a reports API (create/list/get/photo) exist |
+| Frontend | React + TypeScript + Vite | Report submission, public map, and an organisation login + triage dashboard are all functional |
+| Mapping | MapLibre GL JS | Home page and dashboard plot real reports from the API; no clustering yet |
+| Backend | Python + FastAPI | Auth, organisation/staff provisioning, and a reports API (create/list/get/photo/triage) exist |
 | Database | PostgreSQL + PostGIS | Schema, migration, and real reads/writes via the reports API |
 | Dev environment | Docker + Docker Compose | `docker compose up` runs all three services |
 

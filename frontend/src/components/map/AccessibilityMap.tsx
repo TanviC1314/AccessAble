@@ -34,15 +34,27 @@ function popupHtml(report: Report): string {
   `;
 }
 
+interface AccessibilityMapProps {
+  /** Supply a report list (e.g. the dashboard's filtered results) instead of
+   * having the map fetch GET /reports itself. */
+  reports?: Report[];
+  /** Called when a marker is clicked, in addition to showing its popup. */
+  onSelectReport?: (report: Report) => void;
+}
+
 /** Renders the interactive accessibility-report map, with a marker for every
- * report returned by GET /reports. There is no clustering or filtering yet
- * (see docs/roadmap.md, Phase 3/4) — every report in the list is plotted. */
-export default function AccessibilityMap() {
+ * report in `reports`, or (if that prop is omitted) every report returned by
+ * GET /reports. There is no clustering yet (see docs/roadmap.md, Phase 4). */
+export default function AccessibilityMap({
+  reports: reportsProp,
+  onSelectReport,
+}: AccessibilityMapProps = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
-  const [reports, setReports] = useState<Report[]>([]);
+  const [fetchedReports, setFetchedReports] = useState<Report[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const reports = reportsProp ?? fetchedReports;
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -63,11 +75,15 @@ export default function AccessibilityMap() {
   }, []);
 
   useEffect(() => {
+    // A supplied `reports` prop means the caller owns fetching; nothing to
+    // do here but render it (handled by the effect below).
+    if (reportsProp) return;
+
     let cancelled = false;
 
     listReports()
       .then((data) => {
-        if (!cancelled) setReports(data);
+        if (!cancelled) setFetchedReports(data);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -78,25 +94,29 @@ export default function AccessibilityMap() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reportsProp]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = reports.map((report) =>
-      new Marker()
+    markersRef.current = reports.map((report) => {
+      const marker = new Marker()
         .setLngLat([report.longitude, report.latitude])
         .setPopup(new Popup({ offset: 24 }).setHTML(popupHtml(report)))
-        .addTo(map),
-    );
+        .addTo(map);
+      if (onSelectReport) {
+        marker.getElement().addEventListener("click", () => onSelectReport(report));
+      }
+      return marker;
+    });
 
     return () => {
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
     };
-  }, [reports]);
+  }, [reports, onSelectReport]);
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>

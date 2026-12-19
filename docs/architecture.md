@@ -74,7 +74,17 @@ direction, not a commitment to a specific design.
 
 ## Open Questions
 
-- Authentication approach for organisation accounts (e.g. session-based vs. token-based).
+- ~~Authentication approach for organisation accounts~~ — resolved: JWT
+  bearer tokens (same as reporter auth). Org-staff/admin accounts are
+  provisioned by an existing admin (`POST /organisations/{id}/staff`); the
+  very first admin is created by a local script
+  (`app/scripts/create_admin.py`), never over HTTP.
+- **Organisation service areas / geographic scoping.** The data model has no
+  concept of an organisation "owning" a region, so the dashboard currently
+  shows every report to every org_staff/admin rather than one scoped to their
+  organisation. Resolving this needs a design decision (a geofence per
+  organisation? report-to-organisation assignment instead of a region? both?)
+  before the dashboard's map/list can be properly scoped.
 - Photo storage: local disk vs. object storage (e.g. S3-compatible) from the start.
 - Whether the organisation dashboard is part of the same frontend app or separate.
 

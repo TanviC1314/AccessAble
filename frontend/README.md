@@ -16,15 +16,25 @@ and layout/navigation. Both of Phase 2's features are functional end to end:
   status.
 
 There's no clustering or filtering on the public map yet. Organisation login
-now works:
+and the dashboard now work:
 
 - **`/login`** — org-staff/admin sign-in. Stores the JWT in `localStorage` and
   verifies it against `GET /auth/me` on load; an invalid/expired token is
   dropped automatically.
 - **`/dashboard`** — gated by a `RequireStaff` route guard: a reporter or a
   signed-out visitor is redirected to `/login` and sent back to `/dashboard`
-  afterwards. The dashboard screen itself is still a placeholder — triage UI
-  is the next piece.
+  afterwards. Shows every report (filterable by status, category, and a
+  created-date range) as a list and on a map side by side; selecting one
+  shows its photos and status history, and lets staff change its status
+  and/or assign it (by user ID — there's no staff directory endpoint yet, so
+  staff enter an ID directly, or use the "Assign to me" shortcut).
+
+There is **no organisation-scoped view**: every org_staff/admin sees every
+report, not just their own organisation's. The data model has no concept of
+an organisation's service area yet (see the open question in
+[`../docs/architecture.md`](../docs/architecture.md)), so "scoped to an
+organisation's reports/area" from the roadmap is deliberately simplified to
+"all reports" for now.
 
 See [`../docs/architecture.md`](../docs/architecture.md) and
 [`../docs/roadmap.md`](../docs/roadmap.md) for the planned screens and build
