@@ -83,3 +83,9 @@ class ReportUpdate(BaseModel):
     status: ReportStatus | None = None
     assigned_to_id: int | None = None
     note: str | None = Field(default=None, max_length=1000)
+
+
+class ReportStatsRead(BaseModel):
+    total: int
+    by_status: dict[str, int]
+    by_category: dict[str, int]

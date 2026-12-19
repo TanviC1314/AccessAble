@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, 
 from fastapi.responses import FileResponse
 from geoalchemy2.shape import from_shape
 from shapely.geometry import Point
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user_optional, require_roles
@@ -27,7 +27,13 @@ from app.models.report import (
     ReportStatusHistory,
 )
 from app.models.user import User, UserRole
-from app.schemas.report import ReportCreate, ReportPhotoRead, ReportRead, ReportUpdate
+from app.schemas.report import (
+    ReportCreate,
+    ReportPhotoRead,
+    ReportRead,
+    ReportStatsRead,
+    ReportUpdate,
+)
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -93,6 +99,29 @@ def list_reports(
 
     reports = db.scalars(stmt).all()
     return [ReportRead.from_report(report) for report in reports]
+
+
+@router.get("/stats", response_model=ReportStatsRead)
+def get_report_stats(
+    db: Session = Depends(get_db),
+    _staff: User = Depends(_staff_or_admin),
+) -> ReportStatsRead:
+    # This has to be registered before GET /{report_id}, or FastAPI would try
+    # to parse "stats" as that route's int report_id and 422 instead.
+    total = db.scalar(select(func.count()).select_from(Report)) or 0
+
+    status_counts = dict(
+        db.execute(select(Report.status, func.count()).group_by(Report.status)).all()
+    )
+    category_counts = dict(
+        db.execute(select(Report.category, func.count()).group_by(Report.category)).all()
+    )
+
+    return ReportStatsRead(
+        total=total,
+        by_status={s.value: status_counts.get(s, 0) for s in ReportStatus},
+        by_category={c.value: category_counts.get(c, 0) for c in ReportCategory},
+    )
 
 
 @router.get("/{report_id}", response_model=ReportRead)
