@@ -23,13 +23,14 @@ and the dashboard now work:
   dropped automatically.
 - **`/dashboard`** — gated by a `RequireStaff` route guard: a reporter or a
   signed-out visitor is redirected to `/login` and sent back to `/dashboard`
-  afterwards. Shows every report (filterable by status, category, and a
-  created-date range) as a list and on a map side by side; selecting one
-  shows its photos and status history, and lets staff change its status
-  and/or assign it (by user ID — there's no staff directory endpoint yet, so
-  staff enter an ID directly, or use the "Assign to me" shortcut). A row of
-  summary cards (`GET /reports/stats`) shows the total and a per-status
-  breakdown, and refreshes immediately after a status change.
+  afterwards. Shows every report (filterable by status, category, a
+  created-date range, and a debounced description text search) as a list and
+  on a map side by side; selecting one shows its photos and status history,
+  and lets staff change its status and/or assign it (by user ID — there's no
+  staff directory endpoint yet, so staff enter an ID directly, or use the
+  "Assign to me" shortcut). A row of summary cards (`GET /reports/stats`)
+  shows the total and a per-status breakdown, and refreshes immediately after
+  a status change.
 
 There is **no organisation-scoped view**: every org_staff/admin sees every
 report, not just their own organisation's. The data model has no concept of

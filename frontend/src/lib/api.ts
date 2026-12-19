@@ -75,6 +75,7 @@ export interface ListReportsFilters {
   category?: ReportCategory;
   createdAfter?: string;
   createdBefore?: string;
+  search?: string;
   limit?: number;
   offset?: number;
 }
@@ -130,6 +131,7 @@ export async function listReports(filters: ListReportsFilters = {}): Promise<Rep
   if (filters.category) params.set("category", filters.category);
   if (filters.createdAfter) params.set("created_after", filters.createdAfter);
   if (filters.createdBefore) params.set("created_before", filters.createdBefore);
+  if (filters.search) params.set("search", filters.search);
   if (filters.limit) params.set("limit", String(filters.limit));
   if (filters.offset) params.set("offset", String(filters.offset));
   const query = params.toString();

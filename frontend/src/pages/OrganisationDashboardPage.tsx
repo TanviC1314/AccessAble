@@ -198,11 +198,18 @@ export default function OrganisationDashboardPage() {
   const [categoryFilter, setCategoryFilter] = useState<ReportCategory | "">("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const [stats, setStats] = useState<ReportStats | null>(null);
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
 
   const selectedReport = reports.find((report) => report.id === selectedId) ?? null;
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearch(searchInput.trim()), 300);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
 
   useEffect(() => {
     if (!token) return;
@@ -227,6 +234,7 @@ export default function OrganisationDashboardPage() {
     if (categoryFilter) filters.category = categoryFilter;
     if (dateFrom) filters.createdAfter = rangeStart(dateFrom);
     if (dateTo) filters.createdBefore = rangeEnd(dateTo);
+    if (debouncedSearch) filters.search = debouncedSearch;
 
     let cancelled = false;
     listReports(filters)
@@ -245,7 +253,7 @@ export default function OrganisationDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [statusFilter, categoryFilter, dateFrom, dateTo]);
+  }, [statusFilter, categoryFilter, dateFrom, dateTo, debouncedSearch]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -339,6 +347,18 @@ export default function OrganisationDashboardPage() {
               type="date"
               value={dateTo}
               onChange={(event) => setDateTo(event.target.value)}
+            />
+          </label>
+
+          <label>
+            Search description
+            <br />
+            <input
+              type="search"
+              value={searchInput}
+              placeholder="e.g. ramp, lift, library"
+              onChange={(event) => setSearchInput(event.target.value)}
+              style={{ width: 220 }}
             />
           </label>
         </div>
