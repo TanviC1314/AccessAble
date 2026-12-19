@@ -78,6 +78,7 @@ def list_reports(
     category: ReportCategory | None = Query(default=None),
     created_after: datetime | None = Query(default=None),
     created_before: datetime | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=200),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[ReportRead]:
@@ -96,6 +97,12 @@ def list_reports(
         stmt = stmt.where(Report.created_at >= created_after)
     if created_before is not None:
         stmt = stmt.where(Report.created_at <= created_before)
+    if search:
+        # ILIKE with escaped wildcards: a literal "%"/"_" in the search term
+        # shouldn't act as a wildcard, and this is a simple substring search,
+        # not a user-facing pattern-matching feature.
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        stmt = stmt.where(Report.description.ilike(f"%{escaped}%"))
 
     reports = db.scalars(stmt).all()
     return [ReportRead.from_report(report) for report in reports]
