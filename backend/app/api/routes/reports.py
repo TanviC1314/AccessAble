@@ -1,8 +1,8 @@
 """Create, list, and fetch accessibility reports, and their photos.
 
 Submitting a report works anonymously or signed in (the reporter_id is set
-when a valid token is presented). Triage/assignment/status changes are an
-organisation-dashboard feature and are not implemented here yet.
+when a valid token is presented). Triaging a report (status/assignment) is
+restricted to organisation staff and admins.
 """
 
 import uuid
@@ -15,14 +15,16 @@ from shapely.geometry import Point
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.deps import get_current_user_optional
+from app.api.deps import get_current_user_optional, require_roles
 from app.core.config import settings
 from app.db.session import get_db
-from app.models.report import Report, ReportPhoto, ReportStatus
-from app.models.user import User
-from app.schemas.report import ReportCreate, ReportPhotoRead, ReportRead
+from app.models.report import Report, ReportPhoto, ReportStatus, ReportStatusHistory
+from app.models.user import User, UserRole
+from app.schemas.report import ReportCreate, ReportPhotoRead, ReportRead, ReportUpdate
 
 router = APIRouter(prefix="/reports", tags=["reports"])
+
+_staff_or_admin = require_roles(UserRole.ORG_STAFF, UserRole.ADMIN)
 
 _ALLOWED_PHOTO_TYPES = {
     "image/jpeg": ".jpg",
@@ -65,7 +67,7 @@ def list_reports(
 ) -> list[ReportRead]:
     stmt = (
         select(Report)
-        .options(selectinload(Report.photos))
+        .options(selectinload(Report.photos), selectinload(Report.status_history))
         .order_by(Report.created_at.desc())
         .offset(offset)
         .limit(limit)
@@ -81,13 +83,64 @@ def list_reports(
 def get_report(report_id: int, db: Session = Depends(get_db)) -> ReportRead:
     report = db.scalar(
         select(Report)
-        .options(selectinload(Report.photos))
+        .options(selectinload(Report.photos), selectinload(Report.status_history))
         .where(Report.id == report_id)
     )
     if report is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Report not found"
         )
+    return ReportRead.from_report(report)
+
+
+@router.patch("/{report_id}", response_model=ReportRead)
+def update_report(
+    report_id: int,
+    update_in: ReportUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_staff_or_admin),
+) -> ReportRead:
+    if update_in.status is None and update_in.assigned_to_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide at least one of status or assigned_to_id",
+        )
+
+    report = db.scalar(
+        select(Report)
+        .options(selectinload(Report.photos), selectinload(Report.status_history))
+        .where(Report.id == report_id)
+    )
+    if report is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Report not found"
+        )
+
+    if update_in.assigned_to_id is not None:
+        assignee = db.get(User, update_in.assigned_to_id)
+        if assignee is None or assignee.role not in (
+            UserRole.ORG_STAFF,
+            UserRole.ADMIN,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="assigned_to_id must be an existing org_staff or admin user",
+            )
+        report.assigned_to_id = assignee.id
+
+    if update_in.status is not None:
+        report.status = update_in.status
+        db.add(
+            ReportStatusHistory(
+                report_id=report.id,
+                status=update_in.status,
+                changed_by_id=current_user.id,
+                note=update_in.note,
+            )
+        )
+
+    db.commit()
+    db.refresh(report)
     return ReportRead.from_report(report)
 
 

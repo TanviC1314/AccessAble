@@ -5,9 +5,9 @@ Python + FastAPI service, backed by PostgreSQL + PostGIS for geospatial queries.
 ## Status
 
 The application skeleton, the data model with an Alembic migration, basic
-authentication, a reports API (create/list/get, plus photo upload), and
-organisation/staff provisioning all exist. Report status/triage endpoints are
-not implemented yet. See [`../docs/architecture.md`](../docs/architecture.md)
+authentication, a reports API (create/list/get, plus photo upload), report
+triage (status/assignment, org-staff/admin-only), and organisation/staff
+provisioning all exist. See [`../docs/architecture.md`](../docs/architecture.md)
 and [`../docs/roadmap.md`](../docs/roadmap.md) for the planned design and build
 order.
 
@@ -45,11 +45,16 @@ From there, an admin can provision organisations and staff over the API:
   token is sent, the report's `reporter_id` is set to that user.
 - `GET /reports?status=<status>&limit=<n>&offset=<n>` — lists reports, newest
   first. `status` is optional (one of the `ReportStatus` values).
-- `GET /reports/{id}` — a single report with its photos.
+- `GET /reports/{id}` — a single report with its photos and status history.
+- `PATCH /reports/{id}` — `{"status": ..., "assigned_to_id": ..., "note": ...}`
+  → updates a report's status and/or assignment. Org-staff/admin-only (403
+  for anyone else). At least one of `status`/`assigned_to_id` is required;
+  `assigned_to_id` must be an existing `org_staff` or `admin` user. A status
+  change is recorded in `status_history` along with who made it and the
+  optional note.
 
 `category` is one of `blocked_path`, `missing_ramp`, `broken_lift`,
-`missing_tactile_paving`, `inaccessible_entrance`, `other`. Updating a
-report's status (triage) is not built yet.
+`missing_tactile_paving`, `inaccessible_entrance`, `other`.
 
 - `POST /reports/{id}/photos` — multipart upload (`file` field). Accepts
   JPEG/PNG/WebP up to 10 MB; rejects anything else. The stored filename is

@@ -28,6 +28,16 @@ class ReportPhotoRead(BaseModel):
     uploaded_at: datetime
 
 
+class ReportStatusHistoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: ReportStatus
+    changed_by_id: int | None
+    note: str | None
+    changed_at: datetime
+
+
 class ReportRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -38,8 +48,10 @@ class ReportRead(BaseModel):
     latitude: float
     longitude: float
     reporter_id: int | None
+    assigned_to_id: int | None
     created_at: datetime
     photos: list[ReportPhotoRead] = []
+    status_history: list[ReportStatusHistoryRead] = []
 
     @classmethod
     def from_report(cls, report: Report) -> "ReportRead":
@@ -55,6 +67,19 @@ class ReportRead(BaseModel):
             latitude=point.y,
             longitude=point.x,
             reporter_id=report.reporter_id,
+            assigned_to_id=report.assigned_to_id,
             created_at=report.created_at,
             photos=[ReportPhotoRead.model_validate(p) for p in report.photos],
+            status_history=[
+                ReportStatusHistoryRead.model_validate(h)
+                for h in report.status_history
+            ],
         )
+
+
+class ReportUpdate(BaseModel):
+    """At least one of `status`/`assigned_to_id` must be set."""
+
+    status: ReportStatus | None = None
+    assigned_to_id: int | None = None
+    note: str | None = Field(default=None, max_length=1000)
