@@ -126,6 +126,27 @@ export async function getCurrentUser(token: string): Promise<User> {
   );
 }
 
+export async function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+  if (!response.ok) {
+    // The endpoint returns 204 No Content on success, so parseResponse's
+    // response.json() can't be reused here - it would throw on the empty
+    // success body. Only the error path needs to read the response.
+    const body = await response.json().catch(() => null);
+    const detail =
+      typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail);
+    throw new Error(detail || `Request failed with status ${response.status}`);
+  }
+}
+
 export async function listReports(
   filters: ListReportsFilters = {},
   token: string | null = null,

@@ -37,6 +37,11 @@ and the dashboard now work:
   user, not staff-only): lists just the reports the signed-in user
   personally submitted, via `GET /reports?mine=true`. Linked from the nav
   bar whenever someone is signed in.
+- **`/account`** — also `RequireAuth`-gated. A "Change password" form
+  (current password, new password, confirmation) backed by the new
+  `POST /auth/change-password` endpoint; works for any signed-in role, not
+  just staff. The signed-in user's email in the nav bar now links here
+  instead of being plain text.
 
 There is **no organisation-scoped view**: every org_staff/admin sees every
 report, not just their own organisation's. The data model has no concept of

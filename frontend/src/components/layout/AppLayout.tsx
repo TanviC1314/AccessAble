@@ -36,7 +36,9 @@ export default function AppLayout() {
           )}
           {user ? (
             <>
-              <span className="app-header__user">{user.email}</span>
+              <NavLink to="/account" className={navLinkClassName}>
+                {user.email}
+              </NavLink>
               <button type="button" className="nav-link" onClick={handleSignOut}>
                 Sign out
               </button>

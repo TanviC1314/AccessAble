@@ -4,6 +4,7 @@ import RequireAuth from "./components/auth/RequireAuth";
 import RequireStaff from "./components/auth/RequireStaff";
 import AppLayout from "./components/layout/AppLayout";
 import { AuthProvider } from "./lib/AuthContext";
+import AccountSettingsPage from "./pages/AccountSettingsPage";
 import LoginPage from "./pages/LoginPage";
 import MapPage from "./pages/MapPage";
 import MyReportsPage from "./pages/MyReportsPage";
@@ -23,6 +24,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <MyReportsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="account"
+            element={
+              <RequireAuth>
+                <AccountSettingsPage />
               </RequireAuth>
             }
           />
