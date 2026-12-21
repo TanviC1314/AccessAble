@@ -29,6 +29,11 @@ export default function AppLayout() {
           <NavLink to="/dashboard" className={navLinkClassName}>
             Organisation dashboard
           </NavLink>
+          {user && (
+            <NavLink to="/my-reports" className={navLinkClassName}>
+              My reports
+            </NavLink>
+          )}
           {user ? (
             <>
               <span className="app-header__user">{user.email}</span>

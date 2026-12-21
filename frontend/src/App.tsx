@@ -1,10 +1,12 @@
 import { Route, Routes } from "react-router-dom";
 
+import RequireAuth from "./components/auth/RequireAuth";
 import RequireStaff from "./components/auth/RequireStaff";
 import AppLayout from "./components/layout/AppLayout";
 import { AuthProvider } from "./lib/AuthContext";
 import LoginPage from "./pages/LoginPage";
 import MapPage from "./pages/MapPage";
+import MyReportsPage from "./pages/MyReportsPage";
 import OrganisationDashboardPage from "./pages/OrganisationDashboardPage";
 import SubmitReportPage from "./pages/SubmitReportPage";
 
@@ -16,6 +18,14 @@ export default function App() {
           <Route index element={<MapPage />} />
           <Route path="report" element={<SubmitReportPage />} />
           <Route path="login" element={<LoginPage />} />
+          <Route
+            path="my-reports"
+            element={
+              <RequireAuth>
+                <MyReportsPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="dashboard"
             element={

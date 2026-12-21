@@ -31,6 +31,10 @@ and the dashboard now work:
   "Assign to me" shortcut). A row of summary cards (`GET /reports/stats`)
   shows the total and a per-status breakdown, and refreshes immediately after
   a status change.
+- **`/my-reports`** — gated by a `RequireAuth` route guard (any signed-in
+  user, not staff-only): lists just the reports the signed-in user
+  personally submitted, via `GET /reports?mine=true`. Linked from the nav
+  bar whenever someone is signed in.
 
 There is **no organisation-scoped view**: every org_staff/admin sees every
 report, not just their own organisation's. The data model has no concept of

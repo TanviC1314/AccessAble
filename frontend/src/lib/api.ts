@@ -76,6 +76,7 @@ export interface ListReportsFilters {
   createdAfter?: string;
   createdBefore?: string;
   search?: string;
+  mine?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -125,17 +126,25 @@ export async function getCurrentUser(token: string): Promise<User> {
   );
 }
 
-export async function listReports(filters: ListReportsFilters = {}): Promise<Report[]> {
+export async function listReports(
+  filters: ListReportsFilters = {},
+  token: string | null = null,
+): Promise<Report[]> {
   const params = new URLSearchParams();
   if (filters.status) params.set("status", filters.status);
   if (filters.category) params.set("category", filters.category);
   if (filters.createdAfter) params.set("created_after", filters.createdAfter);
   if (filters.createdBefore) params.set("created_before", filters.createdBefore);
   if (filters.search) params.set("search", filters.search);
+  if (filters.mine) params.set("mine", "true");
   if (filters.limit) params.set("limit", String(filters.limit));
   if (filters.offset) params.set("offset", String(filters.offset));
   const query = params.toString();
-  return parseResponse(await fetch(`${API_BASE_URL}/reports${query ? `?${query}` : ""}`));
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/reports${query ? `?${query}` : ""}`, {
+      headers: authHeaders(token),
+    }),
+  );
 }
 
 export async function getReport(reportId: number): Promise<Report> {
