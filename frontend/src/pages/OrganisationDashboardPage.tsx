@@ -28,6 +28,46 @@ const STATUS_OPTIONS: ReportStatus[] = [
   "rejected",
 ];
 
+const CSV_COLUMNS = [
+  "id",
+  "category",
+  "status",
+  "description",
+  "latitude",
+  "longitude",
+  "reporter_id",
+  "assigned_to_id",
+  "created_at",
+] as const;
+
+function csvCell(value: string | number | null): string {
+  const text = value === null ? "" : String(value);
+  // Quote whenever the cell could otherwise be misread: a comma would split
+  // it into extra columns, a quote needs doubling, and a newline would
+  // otherwise look like the end of the row.
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function reportsToCsv(reports: Report[]): string {
+  const header = CSV_COLUMNS.join(",");
+  const rows = reports.map((report) =>
+    CSV_COLUMNS.map((column) => csvCell(report[column])).join(","),
+  );
+  return [header, ...rows].join("\r\n");
+}
+
+function downloadCsv(filename: string, csv: string) {
+  // Prefix a BOM so Excel opens the file as UTF-8 instead of guessing wrong
+  // on any accented characters in a description.
+  const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS) as [ReportCategory, string][];
 
 function rangeStart(date: string): string {
@@ -360,6 +400,22 @@ export default function OrganisationDashboardPage() {
               onChange={(event) => setSearchInput(event.target.value)}
               style={{ width: 220 }}
             />
+          </label>
+
+          <label style={{ alignSelf: "flex-end" }}>
+            <br />
+            <button
+              type="button"
+              disabled={reports.length === 0}
+              onClick={() =>
+                downloadCsv(
+                  `accessable-reports-${new Date().toISOString().slice(0, 10)}.csv`,
+                  reportsToCsv(reports),
+                )
+              }
+            >
+              Export CSV ({reports.length})
+            </button>
           </label>
         </div>
       </section>

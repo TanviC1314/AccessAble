@@ -30,7 +30,9 @@ and the dashboard now work:
   staff directory endpoint yet, so staff enter an ID directly, or use the
   "Assign to me" shortcut). A row of summary cards (`GET /reports/stats`)
   shows the total and a per-status breakdown, and refreshes immediately after
-  a status change.
+  a status change. An "Export CSV" button (entirely client-side - it reuses
+  the already-fetched, already-filtered report list, no extra API call)
+  downloads the currently visible reports as a CSV file.
 - **`/my-reports`** — gated by a `RequireAuth` route guard (any signed-in
   user, not staff-only): lists just the reports the signed-in user
   personally submitted, via `GET /reports?mine=true`. Linked from the nav
