@@ -19,6 +19,9 @@ order.
 - `POST /auth/login` — OAuth2 password form (`username`=email, `password`) →
   `{"access_token": ..., "token_type": "bearer"}`.
 - `GET /auth/me` — requires `Authorization: Bearer <token>` → the current user.
+- `POST /auth/change-password` — `{"current_password": ..., "new_password": ...}`
+  → 204 on success. Requires a valid token; 400 if `current_password` is
+  wrong. Any role can change their own password this way.
 
 ## Organisations (admin-only)
 

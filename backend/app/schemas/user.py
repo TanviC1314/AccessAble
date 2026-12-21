@@ -11,10 +11,16 @@ class UserCreate(BaseModel):
     """Public signup payload. There is deliberately no `role` or
     `organisation_id` field here: anyone who signs up becomes a plain
     reporter. Organisation-staff and admin accounts are provisioned out of
-    band (not implemented yet) rather than self-assigned at signup."""
+    band (see app/api/routes/organisations.py) rather than self-assigned at
+    signup."""
 
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class UserRead(BaseModel):
