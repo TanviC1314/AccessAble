@@ -46,12 +46,14 @@ From there, an admin can provision organisations and staff over the API:
 - `POST /reports` — `{"description": ..., "category": ..., "latitude": ...,
   "longitude": ...}` → creates a report. Works anonymously; if a valid bearer
   token is sent, the report's `reporter_id` is set to that user.
-- `GET /reports?status=<status>&category=<category>&created_after=<iso8601>&created_before=<iso8601>&search=<text>&limit=<n>&offset=<n>` —
+- `GET /reports?status=<status>&category=<category>&created_after=<iso8601>&created_before=<iso8601>&search=<text>&mine=<bool>&limit=<n>&offset=<n>` —
   lists reports, newest first. All filters are optional and combine with AND;
   `created_after`/`created_before` compare against `created_at` and accept any
   ISO 8601 datetime. `search` is a case-insensitive substring match against
   `description` (a literal `%`/`_` in the search text is escaped, so it isn't
-  treated as a wildcard).
+  treated as a wildcard). `mine=true` restricts the results to reports
+  submitted by the caller (matched on `reporter_id`); it requires a valid
+  bearer token (401 without one) and works for any role, not just staff.
 - `GET /reports/{id}` — a single report with its photos and status history.
 - `PATCH /reports/{id}` — `{"status": ..., "assigned_to_id": ..., "note": ...}`
   → updates a report's status and/or assignment. Org-staff/admin-only (403

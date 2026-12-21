@@ -79,9 +79,17 @@ def list_reports(
     created_after: datetime | None = Query(default=None),
     created_before: datetime | None = Query(default=None),
     search: str | None = Query(default=None, max_length=200),
+    mine: bool = Query(default=False),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    current_user: User | None = Depends(get_current_user_optional),
 ) -> list[ReportRead]:
+    if mine and current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sign in to filter by your own reports",
+        )
+
     stmt = (
         select(Report)
         .options(selectinload(Report.photos), selectinload(Report.status_history))
@@ -89,6 +97,8 @@ def list_reports(
         .offset(offset)
         .limit(limit)
     )
+    if mine:
+        stmt = stmt.where(Report.reporter_id == current_user.id)
     if status_filter is not None:
         stmt = stmt.where(Report.status == status_filter)
     if category is not None:
