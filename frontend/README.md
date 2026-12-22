@@ -30,8 +30,10 @@ and the dashboard now work:
   dropdown backed by `GET /organisations/staff` (falls back to a plain user-ID
   input if that list fails to load), or via the "Assign to me" shortcut. A
   row of summary cards (`GET /reports/stats`)
-  shows the total and a per-status breakdown, and refreshes immediately after
-  a status change. An "Export CSV" button (entirely client-side - it reuses
+  shows the total, a per-status breakdown, and the average time to
+  resolution ("n/a" if nothing's been resolved yet; shown in hours under a
+  day, days otherwise), and refreshes immediately after a status change.
+  An "Export CSV" button (entirely client-side - it reuses
   the already-fetched, already-filtered report list, no extra API call)
   downloads the currently visible reports as a CSV file.
 - **`/my-reports`** — gated by a `RequireAuth` route guard (any signed-in

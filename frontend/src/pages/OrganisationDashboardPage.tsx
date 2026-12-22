@@ -70,6 +70,12 @@ function downloadCsv(filename: string, csv: string) {
   URL.revokeObjectURL(url);
 }
 
+function formatHours(hours: number): string {
+  if (hours < 24) return `${hours.toFixed(1)}h`;
+  const days = hours / 24;
+  return `${days.toFixed(1)}d`;
+}
+
 const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS) as [ReportCategory, string][];
 
 function rangeStart(date: string): string {
@@ -378,6 +384,19 @@ export default function OrganisationDashboardPage() {
                 {option}: {stats.by_status[option]}
               </span>
             ))}
+            <span
+              style={{
+                padding: "0.25rem 0.6rem",
+                borderRadius: 999,
+                border: "1px solid #333",
+                opacity: stats.avg_resolution_hours !== null ? 1 : 0.5,
+              }}
+            >
+              Avg. time to resolve:{" "}
+              {stats.avg_resolution_hours !== null
+                ? formatHours(stats.avg_resolution_hours)
+                : "n/a"}
+            </span>
           </div>
         )}
 

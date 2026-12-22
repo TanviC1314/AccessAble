@@ -194,6 +194,7 @@ export interface ReportStats {
   total: number;
   by_status: Record<ReportStatus, number>;
   by_category: Record<ReportCategory, number>;
+  avg_resolution_hours: number | null;
 }
 
 export async function getReportStats(token: string): Promise<ReportStats> {
