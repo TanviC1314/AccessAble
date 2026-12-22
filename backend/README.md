@@ -40,6 +40,12 @@ From there, an admin can provision organisations and staff over the API:
 - `GET /organisations` — lists all organisations. Admin-only.
 - `POST /organisations/{id}/staff` — `{"email": ..., "password": ...}` →
   creates an `org_staff` account tied to that organisation. Admin-only.
+- `GET /organisations/staff` — lists every `org_staff`/`admin` account
+  (id, email, role, organisation_id), sorted by email. Open to any
+  org_staff or admin (not admin-only) — it backs the assignment picker on
+  the dashboard. Flat across every organisation rather than scoped to the
+  caller's own one, matching how `assigned_to_id` on a report already
+  works (there's no organisation-scoped view anywhere else yet).
 
 ## Reports API
 

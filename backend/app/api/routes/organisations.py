@@ -21,6 +21,7 @@ from app.schemas.user import UserRead
 router = APIRouter(prefix="/organisations", tags=["organisations"])
 
 _admin_only = require_roles(UserRole.ADMIN)
+_staff_or_admin = require_roles(UserRole.ORG_STAFF, UserRole.ADMIN)
 
 
 @router.post(
@@ -43,6 +44,24 @@ def list_organisations(
     db: Session = Depends(get_db), _admin: User = Depends(_admin_only)
 ) -> list[Organisation]:
     return list(db.scalars(select(Organisation).order_by(Organisation.name)).all())
+
+
+@router.get("/staff", response_model=list[UserRead])
+def list_staff(
+    db: Session = Depends(get_db), _staff: User = Depends(_staff_or_admin)
+) -> list[User]:
+    # Flat across every organisation, not scoped to the caller's own one:
+    # there is no organisation-scoped view anywhere else yet (every
+    # org_staff/admin already sees every report), and assigned_to_id on a
+    # report isn't restricted to the report's organisation either, so a
+    # staff-only directory would be inconsistent with how assignment
+    # actually works today.
+    staff = db.scalars(
+        select(User)
+        .where(User.role.in_([UserRole.ORG_STAFF, UserRole.ADMIN]))
+        .order_by(User.email)
+    ).all()
+    return list(staff)
 
 
 @router.post(
