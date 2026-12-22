@@ -134,10 +134,33 @@ def get_report_stats(
         db.execute(select(Report.category, func.count()).group_by(Report.category)).all()
     )
 
+    # Resolution time is measured from Report.created_at to the *first* time
+    # a report's status history shows "resolved" (func.min, in case it was
+    # resolved, reopened, and resolved again) - not the most recent status
+    # change, which could be something else entirely.
+    first_resolved = (
+        select(
+            ReportStatusHistory.report_id,
+            func.min(ReportStatusHistory.changed_at).label("resolved_at"),
+        )
+        .where(ReportStatusHistory.status == ReportStatus.RESOLVED)
+        .group_by(ReportStatusHistory.report_id)
+        .subquery()
+    )
+    avg_resolution_seconds = db.scalar(
+        select(func.avg(func.extract("epoch", first_resolved.c.resolved_at - Report.created_at)))
+        .select_from(Report)
+        .join(first_resolved, first_resolved.c.report_id == Report.id)
+    )
+    avg_resolution_hours = (
+        round(avg_resolution_seconds / 3600, 2) if avg_resolution_seconds is not None else None
+    )
+
     return ReportStatsRead(
         total=total,
         by_status={s.value: status_counts.get(s, 0) for s in ReportStatus},
         by_category={c.value: category_counts.get(c, 0) for c in ReportCategory},
+        avg_resolution_hours=avg_resolution_hours,
     )
 
 

@@ -71,9 +71,14 @@ From there, an admin can provision organisations and staff over the API:
 `category` is one of `blocked_path`, `missing_ramp`, `broken_lift`,
 `missing_tactile_paving`, `inaccessible_entrance`, `other`.
 
-- `GET /reports/stats` — `{"total": ..., "by_status": {...}, "by_category": {...}}`
-  → counts of all reports, broken down by status and by category (every enum
-  value is present, even at 0). Org-staff/admin-only.
+- `GET /reports/stats` — `{"total": ..., "by_status": {...}, "by_category": {...},
+  "avg_resolution_hours": ...}` → counts of all reports, broken down by
+  status and by category (every enum value is present, even at 0), plus the
+  average time from a report's creation to the *first* time it was marked
+  `resolved` (in hours, rounded to 2 decimal places). `null` if no report has
+  ever been resolved. A report that was resolved, reopened, and resolved
+  again only counts its first resolution, not the latest one. Org-staff/
+  admin-only.
 
 - `POST /reports/{id}/photos` — multipart upload (`file` field). Accepts
   JPEG/PNG/WebP up to 10 MB; rejects anything else. The stored filename is
