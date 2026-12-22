@@ -30,6 +30,8 @@ const STATUS_OPTIONS: ReportStatus[] = [
   "rejected",
 ];
 
+const PAGE_SIZE = 50;
+
 const CSV_COLUMNS = [
   "id",
   "category",
@@ -278,7 +280,35 @@ export default function OrganisationDashboardPage() {
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
   const [staff, setStaff] = useState<User[]>([]);
 
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
   const selectedReport = reports.find((report) => report.id === selectedId) ?? null;
+
+  function buildFilters(): ListReportsFilters {
+    const filters: ListReportsFilters = {};
+    if (statusFilter) filters.status = statusFilter;
+    if (categoryFilter) filters.category = categoryFilter;
+    if (dateFrom) filters.createdAfter = rangeStart(dateFrom);
+    if (dateTo) filters.createdBefore = rangeEnd(dateTo);
+    if (debouncedSearch) filters.search = debouncedSearch;
+    return filters;
+  }
+
+  function loadMore() {
+    setIsLoadingMore(true);
+    listReports({ ...buildFilters(), offset: reports.length, limit: PAGE_SIZE })
+      .then((data) => {
+        setReports((prev) => [...prev, ...data]);
+        setHasMore(data.length === PAGE_SIZE);
+      })
+      .catch((err: unknown) => {
+        setLoadError(err instanceof Error ? err.message : "Failed to load more reports");
+      })
+      .finally(() => {
+        setIsLoadingMore(false);
+      });
+  }
 
   useEffect(() => {
     if (!token) return;
@@ -321,17 +351,16 @@ export default function OrganisationDashboardPage() {
   }, [token, statsRefreshKey]);
 
   useEffect(() => {
-    const filters: ListReportsFilters = {};
-    if (statusFilter) filters.status = statusFilter;
-    if (categoryFilter) filters.category = categoryFilter;
-    if (dateFrom) filters.createdAfter = rangeStart(dateFrom);
-    if (dateTo) filters.createdBefore = rangeEnd(dateTo);
-    if (debouncedSearch) filters.search = debouncedSearch;
-
     let cancelled = false;
-    listReports(filters)
+    // isLoading starts true (see useState above); a filter change just
+    // swaps the list once the new fetch resolves, same as the stats and
+    // staff-directory effects above, rather than flashing the spinner again.
+    listReports({ ...buildFilters(), limit: PAGE_SIZE })
       .then((data) => {
-        if (!cancelled) setReports(data);
+        if (!cancelled) {
+          setReports(data);
+          setHasMore(data.length === PAGE_SIZE);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -345,6 +374,9 @@ export default function OrganisationDashboardPage() {
     return () => {
       cancelled = true;
     };
+    // buildFilters() reads statusFilter/categoryFilter/dateFrom/dateTo/
+    // debouncedSearch directly - those are this effect's real dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, categoryFilter, dateFrom, dateTo, debouncedSearch]);
 
   return (
@@ -524,6 +556,16 @@ export default function OrganisationDashboardPage() {
               </li>
             ))}
           </ul>
+          {hasMore && (
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              style={{ width: "100%", padding: "0.6rem", margin: "0.5rem 0" }}
+            >
+              {isLoadingMore ? "Loading…" : "Load more"}
+            </button>
+          )}
         </div>
 
         <div style={{ flex: 1, minHeight: 0 }}>

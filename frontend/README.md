@@ -25,7 +25,9 @@ and the dashboard now work:
   signed-out visitor is redirected to `/login` and sent back to `/dashboard`
   afterwards. Shows every report (filterable by status, category, a
   created-date range, and a debounced description text search) as a list and
-  on a map side by side; selecting one shows its photos and status history,
+  on a map side by side, 50 at a time with a "Load more" button underneath
+  the list (changing any filter resets back to the first page); selecting
+  one shows its photos and status history,
   and lets staff change its status and/or assign it, picked by email from a
   dropdown backed by `GET /organisations/staff` (falls back to a plain user-ID
   input if that list fails to load), or via the "Assign to me" shortcut. A
