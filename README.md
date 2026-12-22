@@ -6,13 +6,15 @@
 > appear as a marker on the home-page map. Organisation accounts exist too:
 > an admin (created via a local bootstrap script, not over the API) can
 > create organisations and staff accounts, and staff/admins can sign in to a
-> dashboard to list, filter (including a text search), and triage reports
-> (status changes with a note, and assignment), with summary stat cards.
-> There is no organisation-scoped view yet — every org_staff/admin currently
-> sees every report, not just their own organisation's — and Phase 4
-> (Analytics) has only just started: a basic stats endpoint and dashboard
-> cards exist, but resolution-time summaries and spatial "hotspot" views do
-> not. Development is ongoing; see [`docs/roadmap.md`](docs/roadmap.md).
+> dashboard to list, filter (including a text search), paginate, and triage
+> reports (status changes with a note, and assignment picked from a staff
+> directory), with summary stat cards including average resolution time.
+> Any signed-in user, reporters included, can change their own password and
+> see just the reports they personally submitted. There is no
+> organisation-scoped view yet — every org_staff/admin currently sees every
+> report, not just their own organisation's — and Phase 4 (Analytics) still
+> lacks a spatial "hotspot" view. Development is ongoing; see
+> [`docs/roadmap.md`](docs/roadmap.md).
 
 ## The Problem
 

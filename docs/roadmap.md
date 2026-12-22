@@ -44,26 +44,37 @@ updated as work progresses and priorities shift.
 - [x] Report list and detail views with status and assignment management.
       Backend: `PATCH /reports/{id}` (org-staff/admin-only), recording status
       changes to `report_status_history`. Frontend: dashboard list + detail
-      panel with a status/assignment form; assignment is by user ID (no
-      staff-directory endpoint yet) plus an "assign to me" shortcut.
+      panel with a status/assignment form; assignment is picked by email
+      from a dropdown backed by `GET /organisations/staff` (added after a
+      staff-directory endpoint existed - falls back to a plain user-ID input
+      if that list fails to load), plus an "assign to me" shortcut.
 - [ ] ~~Map view scoped to an organisation's reports/area~~ — simplified to
       an unscoped map (every report, same as the public map) rather than
       built as originally scoped: the data model has no concept of an
       organisation's service area yet. See the architecture doc's Open
       Questions for what resolving this needs.
 - [x] Basic filtering (status, category, date range), on both the backend
-      (`GET /reports` query params) and the dashboard's filter controls.
+      (`GET /reports` query params) and the dashboard's filter controls. Since
+      extended with a case-insensitive description search and `GET
+      /reports`-backed pagination ("Load more", 50 at a time) on the
+      dashboard list.
+- [x] Not originally itemized: a staff directory (`GET /organisations/staff`,
+      open to any org_staff/admin) backing the assignment dropdown above; a
+      self-service `POST /auth/change-password` and an `/account` settings
+      page for any signed-in user; a `/my-reports` page (any signed-in user,
+      not staff-only) listing just the reports that user personally
+      submitted, via a new `mine=true` filter on `GET /reports`; and a
+      client-side "Export CSV" button on the dashboard.
 
 ## Phase 4 — Analytics
 
-- [ ] Report volume and resolution-time summaries for organisations. A small
-      first slice exists: `GET /reports/stats` (total + counts by status and
-      by category) and dashboard summary cards. Resolution-time summaries
-      (e.g. average time-to-resolved) are not built yet.
+- [x] Report volume and resolution-time summaries for organisations.
+      `GET /reports/stats`: total + counts by status and by category, plus
+      `avg_resolution_hours` (time from creation to the *first* time a
+      report was marked resolved, averaged across every report ever
+      resolved; `null` if none has been). Shown on the dashboard as summary
+      cards.
 - [ ] Visualisation of problem "hotspots" using PostGIS spatial queries.
-- [x] Not originally itemized, added alongside the stats work: case-insensitive
-      description search (`GET /reports?search=...`), wired into the
-      dashboard as a debounced text filter alongside status/category/date.
 
 ## Phase 5 — AI-Assisted Features (future, not yet scoped in detail)
 
