@@ -202,6 +202,12 @@ export async function getReportStats(token: string): Promise<ReportStats> {
   );
 }
 
+export async function listStaff(token: string): Promise<User[]> {
+  return parseResponse(
+    await fetch(`${API_BASE_URL}/organisations/staff`, { headers: authHeaders(token) }),
+  );
+}
+
 export async function createReport(payload: CreateReportPayload): Promise<Report> {
   return parseResponse(
     await fetch(`${API_BASE_URL}/reports`, {

@@ -9,11 +9,13 @@ import type {
   ReportStats,
   ReportStatus,
   UpdateReportPayload,
+  User,
 } from "../lib/api";
 import {
   CATEGORY_LABELS,
   getReportStats,
   listReports,
+  listStaff,
   reportPhotoUrl,
   updateReport,
 } from "../lib/api";
@@ -82,12 +84,19 @@ interface ReportDetailPanelProps {
   report: Report;
   token: string | null;
   currentUserId: number | null;
+  staff: User[];
   onUpdated: (updated: Report) => void;
 }
 
 /** Keyed by `report.id` in the parent, so selecting a different report remounts
  * this with fresh initial state instead of needing an effect to resync it. */
-function ReportDetailPanel({ report, token, currentUserId, onUpdated }: ReportDetailPanelProps) {
+function ReportDetailPanel({
+  report,
+  token,
+  currentUserId,
+  staff,
+  onUpdated,
+}: ReportDetailPanelProps) {
   const [statusDraft, setStatusDraft] = useState<ReportStatus>(report.status);
   const [assigneeId, setAssigneeId] = useState(
     report.assigned_to_id !== null ? String(report.assigned_to_id) : "",
@@ -186,14 +195,32 @@ function ReportDetailPanel({ report, token, currentUserId, onUpdated }: ReportDe
         </label>
 
         <label>
-          Assigned to (user ID)
+          Assigned to
           <br />
-          <input
-            type="number"
-            value={assigneeId}
-            onChange={(event) => setAssigneeId(event.target.value)}
-            style={{ width: "100%" }}
-          />
+          {staff.length > 0 ? (
+            <select
+              value={assigneeId}
+              onChange={(event) => setAssigneeId(event.target.value)}
+              style={{ width: "100%" }}
+            >
+              <option value="">Unassigned</option>
+              {staff.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.email}
+                  {member.id === currentUserId ? " (me)" : ""}
+                </option>
+              ))}
+            </select>
+          ) : (
+            // Falls back to a plain ID input if the staff directory couldn't
+            // be loaded, so triage still works without it.
+            <input
+              type="number"
+              value={assigneeId}
+              onChange={(event) => setAssigneeId(event.target.value)}
+              style={{ width: "100%" }}
+            />
+          )}
         </label>
         {currentUserId !== null && (
           <button type="button" onClick={() => setAssigneeId(String(currentUserId))}>
@@ -243,8 +270,27 @@ export default function OrganisationDashboardPage() {
 
   const [stats, setStats] = useState<ReportStats | null>(null);
   const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+  const [staff, setStaff] = useState<User[]>([]);
 
   const selectedReport = reports.find((report) => report.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    listStaff(token).then(
+      (data) => {
+        if (!cancelled) setStaff(data);
+      },
+      () => {
+        // The assignment dropdown falls back to a plain ID input (see
+        // ReportDetailPanel) when this list is empty, so a failure here
+        // degrades gracefully rather than blocking the page.
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearch(searchInput.trim()), 300);
@@ -484,6 +530,7 @@ export default function OrganisationDashboardPage() {
               report={selectedReport}
               token={token}
               currentUserId={user?.id ?? null}
+              staff={staff}
               onUpdated={(updated) => {
                 setReports((prev) =>
                   prev.map((report) => (report.id === updated.id ? updated : report)),

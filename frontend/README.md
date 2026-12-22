@@ -26,9 +26,10 @@ and the dashboard now work:
   afterwards. Shows every report (filterable by status, category, a
   created-date range, and a debounced description text search) as a list and
   on a map side by side; selecting one shows its photos and status history,
-  and lets staff change its status and/or assign it (by user ID — there's no
-  staff directory endpoint yet, so staff enter an ID directly, or use the
-  "Assign to me" shortcut). A row of summary cards (`GET /reports/stats`)
+  and lets staff change its status and/or assign it, picked by email from a
+  dropdown backed by `GET /organisations/staff` (falls back to a plain user-ID
+  input if that list fails to load), or via the "Assign to me" shortcut. A
+  row of summary cards (`GET /reports/stats`)
   shows the total and a per-status breakdown, and refreshes immediately after
   a status change. An "Export CSV" button (entirely client-side - it reuses
   the already-fetched, already-filtered report list, no extra API call)
